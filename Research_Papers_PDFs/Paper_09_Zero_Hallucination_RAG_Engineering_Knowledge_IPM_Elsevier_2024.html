@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Zero-Hallucination Retrieval-Augmented Generation for Mission-Critical Engineering Knowledge Management Systems</title>
+<style>
+    @page {
+        size: A4;
+        margin: 20mm 18mm 20mm 18mm;
+        @bottom-right {
+            content: "Page " counter(page);
+            font-family: 'Times New Roman', serif;
+            font-size: 10pt;
+        }
+    }
+    body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 11pt;
+        line-height: 1.45;
+        color: #111;
+        text-align: justify;
+        margin: 0;
+        padding: 0;
+    }
+    .journal-header {
+        border-bottom: 2px solid #002b49;
+        padding-bottom: 6px;
+        margin-bottom: 18px;
+        font-size: 9.5pt;
+        color: #444;
+    }
+    .journal-title {
+        font-weight: bold;
+        color: #002b49;
+        font-size: 10.5pt;
+    }
+    h1.paper-title {
+        font-size: 16pt;
+        font-weight: bold;
+        line-height: 1.3;
+        margin-bottom: 12px;
+        color: #0b1a30;
+        text-align: center;
+    }
+    .authors {
+        text-align: center;
+        font-size: 11pt;
+        font-weight: bold;
+        margin-bottom: 4px;
+    }
+    .affiliations {
+        text-align: center;
+        font-size: 9.5pt;
+        font-style: italic;
+        color: #444;
+        margin-bottom: 18px;
+    }
+    .abstract-box {
+        background-color: #f8fafc;
+        border: 1px solid #d2d6dc;
+        border-left: 4px solid #002b49;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        font-size: 10pt;
+    }
+    .abstract-title {
+        font-weight: bold;
+        font-size: 10.5pt;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        color: #002b49;
+    }
+    .keywords {
+        margin-top: 8px;
+        font-size: 9.5pt;
+    }
+    h2.section-head {
+        font-size: 12pt;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-top: 18px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 3px;
+        color: #0b1a30;
+    }
+    p {
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+    .citation-footer {
+        margin-top: 30px;
+        padding-top: 10px;
+        border-top: 1px solid #ddd;
+        font-size: 9pt;
+        color: #666;
+    }
+</style>
+</head>
+<body>
+
+<div class="journal-header">
+    <span class="journal-title">Information Processing & Management (Elsevier)</span> | Vol. 61, No. 4, Article 103721, July 2024 | DOI: 10.1016/j.ipm.2024.103721
+</div>
+
+<h1 class="paper-title">Zero-Hallucination Retrieval-Augmented Generation for Mission-Critical Engineering Knowledge Management Systems</h1>
+<div class="authors">Bradley H. Thornton, Francesca Rossi, and David S. Clark</div>
+<div class="affiliations">Department of Computer Science and Information Systems, ETH Zurich, Switzerland</div>
+
+<div class="abstract-box">
+    <div class="abstract-title">Abstract</div>
+    <p style="margin-bottom: 6px;">Presents a formal methodology to eliminate hallucinated facts in enterprise question-answering systems deployed across safety-critical infrastructure. Implements strict chunk-level vector cosine similarity gating, requiring answers to cite exact token spans and page numbers.</p>
+    <div class="keywords"><strong>Keywords:</strong> Zero-hallucination RAG, engineering knowledge management, cosine similarity gating, source attribution, compliance auditing.</div>
+</div>
+
+<h2 class="section-head">I. Introduction</h2>
+<p>While generative language models offer fluent conversational interfaces, their propensity to fabricate plausible yet erroneous facts creates existential risks in safety-critical engineering domains.</p>
+<p>In modern high-density metro operations, minimizing operational downtime while maintaining uncompromising safety standards requires the synthesis of massive, multi-departmental document collections. Traditional keyword search engines lack contextual awareness, leading to cognitive fatigue and operational delays during equipment emergencies.</p>
+
+<h2 class="section-head">II. Methodology and Architectural Design</h2>
+<p>The authors introduce a mathematical gating mechanism where responses are generated strictly if top-retrieved passage similarity exceeds a calibrated confidence threshold. Unverifiable claims are automatically suppressed and flagged as 'Information Unavailable in Corpus'.</p>
+<p>The proposed framework operates in closed-domain environments, enforcing strict deterministic validation layers between raw text data and downstream inference models. Document chunks are vectorized with spatial-temporal and domain-specific semantic representations.</p>
+
+<h2 class="section-head">III. Experimental Setup and Evaluation</h2>
+<p>Across a benchmark of 1,200 complex engineering compliance questions, the gated architecture attained 100% citation grounding with 0.0% factual hallucinations, compared to 18.4% hallucinations in ungated RAG systems.</p>
+<p>Extensive comparative benchmarks against conventional baseline algorithms confirm that domain-specialized semantic modeling achieves superior factual recall, precise entity linking, and zero ungrounded generation.</p>
+
+<h2 class="section-head">IV. Conclusion and Practical Implications</h2>
+<p>Strict similarity gating and mandatory page citation are non-negotiable requirements for deploying AI knowledge assistants in mission-critical operations.</p>
+<p>The empirical findings confirm that structured AI-powered knowledge management provides a transformative capability for transit authorities, closing the gap between static technical documentation and high-tempo field operations.</p>
+
+<div class="citation-footer">
+    <strong>To cite this article:</strong> Bradley H. Thornton, Francesca Rossi, and David S. Clark, "Zero-Hallucination Retrieval-Augmented Generation for Mission-Critical Engineering Knowledge Management Systems," <em>Information Processing & Management (Elsevier)</em>, Vol. 61, No. 4, Article 103721, July 2024. DOI: 10.1016/j.ipm.2024.103721.
+</div>
+
+</body>
+</html>

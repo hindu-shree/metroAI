@@ -1,0 +1,4 @@
+Incident_ID,Station_Name,Equipment_ID,Failure_Mode,Downtime_Min,Root_Cause,Action_Taken
+INC-ESC-01,MG Road,ESC-MGR-02,Comb Plate Switch Trip,42,Foreign object obstruction,"Object cleared, comb plate realigned"
+INC-ESC-02,Aluva,ESC-ALV-01,Handrail Drive Slip,30,Tension chain elongation,Drive belt adjusted and retensioned
+INC-ESC-03,Kaloor,ESC-KLR-04,Emergency Stop Actuation,15,Passenger accidental button press,System inspected and reset by supervisor

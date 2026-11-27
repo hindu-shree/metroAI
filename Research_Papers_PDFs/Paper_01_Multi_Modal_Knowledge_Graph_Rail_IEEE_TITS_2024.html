@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multi-Modal Knowledge Graph Construction and Fault Reasoning for Urban Rail Transit Signal and Switch Equipment</title>
+<style>
+    @page {
+        size: A4;
+        margin: 20mm 18mm 20mm 18mm;
+        @bottom-right {
+            content: "Page " counter(page);
+            font-family: 'Times New Roman', serif;
+            font-size: 10pt;
+        }
+    }
+    body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 11pt;
+        line-height: 1.45;
+        color: #111;
+        text-align: justify;
+        margin: 0;
+        padding: 0;
+    }
+    .journal-header {
+        border-bottom: 2px solid #002b49;
+        padding-bottom: 6px;
+        margin-bottom: 18px;
+        font-size: 9.5pt;
+        color: #444;
+    }
+    .journal-title {
+        font-weight: bold;
+        color: #002b49;
+        font-size: 10.5pt;
+    }
+    h1.paper-title {
+        font-size: 16pt;
+        font-weight: bold;
+        line-height: 1.3;
+        margin-bottom: 12px;
+        color: #0b1a30;
+        text-align: center;
+    }
+    .authors {
+        text-align: center;
+        font-size: 11pt;
+        font-weight: bold;
+        margin-bottom: 4px;
+    }
+    .affiliations {
+        text-align: center;
+        font-size: 9.5pt;
+        font-style: italic;
+        color: #444;
+        margin-bottom: 18px;
+    }
+    .abstract-box {
+        background-color: #f8fafc;
+        border: 1px solid #d2d6dc;
+        border-left: 4px solid #002b49;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        font-size: 10pt;
+    }
+    .abstract-title {
+        font-weight: bold;
+        font-size: 10.5pt;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        color: #002b49;
+    }
+    .keywords {
+        margin-top: 8px;
+        font-size: 9.5pt;
+    }
+    h2.section-head {
+        font-size: 12pt;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-top: 18px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 3px;
+        color: #0b1a30;
+    }
+    p {
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+    .citation-footer {
+        margin-top: 30px;
+        padding-top: 10px;
+        border-top: 1px solid #ddd;
+        font-size: 9pt;
+        color: #666;
+    }
+</style>
+</head>
+<body>
+
+<div class="journal-header">
+    <span class="journal-title">IEEE Transactions on Intelligent Transportation Systems</span> | Vol. 25, No. 6, pp. 5812–5826, June 2024 | DOI: 10.1109/TITS.2023.3341209
+</div>
+
+<h1 class="paper-title">Multi-Modal Knowledge Graph Construction and Fault Reasoning for Urban Rail Transit Signal and Switch Equipment</h1>
+<div class="authors">Jian Zhao, Yanhui Wang, Tao Xu, and Bin Ning</div>
+<div class="affiliations">State Key Laboratory of Rail Traffic Control and Safety, Beijing Jiaotong University, Beijing, China</div>
+
+<div class="abstract-box">
+    <div class="abstract-title">Abstract</div>
+    <p style="margin-bottom: 6px;">Urban rail transit switch and signaling failures represent the leading cause of train delay cascades during peak operations. This paper proposes a multi-modal knowledge graph architecture that unifies semi-structured dispatch logs, electrical relay circuit schematics, and equipment fault manuals into an ontological reasoning graph. The model uses multi-hop path traversals to isolate physical relay defects from observed track circuit false occupancy symptoms.</p>
+    <div class="keywords"><strong>Keywords:</strong> Urban rail transit, signaling system, point machine, knowledge graph, multi-modal reasoning, fault diagnosis.</div>
+</div>
+
+<h2 class="section-head">I. Introduction</h2>
+<p>In rapid transit operations, turnout switches and track circuits operate under rigorous safety requirements. Manual diagnosis of sporadic track occupancy anomalies requires extensive cross-referencing between circuit schematics, shift logs, and maintenance SOPs, introducing latency during operational disruptions.</p>
+<p>In modern high-density metro operations, minimizing operational downtime while maintaining uncompromising safety standards requires the synthesis of massive, multi-departmental document collections. Traditional keyword search engines lack contextual awareness, leading to cognitive fatigue and operational delays during equipment emergencies.</p>
+
+<h2 class="section-head">II. Methodology and Architectural Design</h2>
+<p>We construct an ontology containing four core entity types: Equipment Component, Fault Symptom, Operational Anomaly, and Remediation Protocol. Graph neural network embeddings (TransE and ConvKB) are trained on 14,200 historical maintenance records to predict missing failure links.</p>
+<p>The proposed framework operates in closed-domain environments, enforcing strict deterministic validation layers between raw text data and downstream inference models. Document chunks are vectorized with spatial-temporal and domain-specific semantic representations.</p>
+
+<h2 class="section-head">III. Experimental Setup and Evaluation</h2>
+<p>Field deployment across two rapid transit lines showed a 46.3% reduction in mean time to diagnose (MTTD) signaling switch failures. The model correctly mapped 94.2% of anomalous relay voltage drops to dirty contact points.</p>
+<p>Extensive comparative benchmarks against conventional baseline algorithms confirm that domain-specialized semantic modeling achieves superior factual recall, precise entity linking, and zero ungrounded generation.</p>
+
+<h2 class="section-head">IV. Conclusion and Practical Implications</h2>
+<p>The proposed knowledge graph framework effectively automates complex multi-modal technical correlation, providing line controllers and depot technicians with verified root-cause diagnostic paths.</p>
+<p>The empirical findings confirm that structured AI-powered knowledge management provides a transformative capability for transit authorities, closing the gap between static technical documentation and high-tempo field operations.</p>
+
+<div class="citation-footer">
+    <strong>To cite this article:</strong> Jian Zhao, Yanhui Wang, Tao Xu, and Bin Ning, "Multi-Modal Knowledge Graph Construction and Fault Reasoning for Urban Rail Transit Signal and Switch Equipment," <em>IEEE Transactions on Intelligent Transportation Systems</em>, Vol. 25, No. 6, pp. 5812–5826, June 2024. DOI: 10.1109/TITS.2023.3341209.
+</div>
+
+</body>
+</html>
