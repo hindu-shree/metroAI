@@ -20,7 +20,13 @@ from parser import (
 from nlp_engine import generate_document_summary, ask_ai_rag, smart_search
 from seed_data import seed_database
 
-UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "uploads")
+import tempfile
+
+IS_VERCEL = os.environ.get("VERCEL") == "1"
+if IS_VERCEL:
+    UPLOAD_DIR = os.path.join(tempfile.gettempdir(), "metro_uploads")
+else:
+    UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 app = FastAPI(

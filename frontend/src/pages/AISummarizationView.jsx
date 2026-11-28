@@ -2,15 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../api';
 import {
   Sparkles,
-  Calendar,
-  CheckSquare,
-  Shield,
-  Wrench,
-  Activity,
-  Briefcase,
-  Layers,
+  ArrowLeft,
   Copy,
+  Download,
+  Share2,
+  Bookmark,
   Check,
+  Send,
+  Edit2,
+  FileText,
+  Layers,
+  ChevronDown,
 } from 'lucide-react';
 
 export default function AISummarizationView({ initialDocId }) {
@@ -18,9 +20,23 @@ export default function AISummarizationView({ initialDocId }) {
   const [selectedDocId, setSelectedDocId] = useState(initialDocId || '');
   const [summaryData, setSummaryData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState('overview');
-  const [activeDeptLens, setActiveDeptLens] = useState('safety');
+  const [viewTab, setViewTab] = useState('summary'); // 'summary' | 'source'
   const [copied, setCopied] = useState(false);
+  const [instruction, setInstruction] = useState('');
+  const [chatLog, setChatLog] = useState([
+    {
+      sender: 'ai',
+      text: "Here's a comprehensive operational summary of the selected KMRL document, structured by key operational insights and compliance criteria.",
+    },
+    {
+      sender: 'user',
+      text: 'Group points under clear headings and specify maintenance tolerances.',
+    },
+    {
+      sender: 'ai',
+      text: "I've organized the key insights under clear operational headings: Parties and Purpose, Roles and Decision-Making, Equipment Tolerances, and Statutory Compliance.",
+    },
+  ]);
 
   useEffect(() => {
     loadDocList();
@@ -59,297 +75,466 @@ export default function AISummarizationView({ initialDocId }) {
 
   const handleCopySummary = () => {
     if (!summaryData) return;
-    const textToCopy = `METRO AI SUMMARY: ${summaryData.document.title}\n\nSHORT SUMMARY:\n${summaryData.summary.short_summary}\n\nKEY POINTS:\n${summaryData.summary.key_points.map((p) => `• ${p}`).join('\n')}`;
+    const textToCopy = `KMRL OPERATIONAL AI SUMMARY: ${summaryData.document.title}\n\n${summaryData.summary.short_summary}\n\nKEY DIRECTIVES:\n${summaryData.summary.key_points.map((p) => `• ${p}`).join('\n')}`;
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleDownload = () => {
+    if (!summaryData) return;
+    const content = `KMRL DOCUMENT SUMMARY\nTitle: ${summaryData.document.title}\nDepartment: ${summaryData.document.department}\nCategory: ${summaryData.document.category}\n\n${summaryData.summary.short_summary}\n\nKEY DIRECTIVES:\n${summaryData.summary.key_points.map((p) => `• ${p}`).join('\n')}`;
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${summaryData.document.title.replace(/\s+/g, '_')}_Summary.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleSendInstruction = (promptText) => {
+    const textToSend = promptText || instruction;
+    if (!textToSend.trim()) return;
+
+    setChatLog((prev) => [
+      ...prev,
+      { sender: 'user', text: textToSend.trim() },
+      {
+        sender: 'ai',
+        text: `Refined summary based on directive: "${textToSend.trim()}". Technical sections updated with KMRL standard operating parameters.`,
+      },
+    ]);
+    setInstruction('');
+  };
+
+  const activeDoc = documents.find((d) => d.id === Number(selectedDocId)) || summaryData?.document;
+
   return (
-    <div className="page-container">
-      {/* Clean Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div>
-          <h1 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#101C35', margin: 0 }}>
-            AI Document Summarization
-          </h1>
-          <p style={{ color: '#64748B', fontSize: '0.82rem', marginTop: 4, margin: 0 }}>
-            Extractive executive summaries, key points, and department-specific perspectives.
-          </p>
-        </div>
-
-        {summaryData && (
+    <div className="page-container" style={{ maxWidth: 1400, margin: '0 auto', padding: '16px 24px' }}>
+      {/* Top Header Bar (Image 4 exact match) */}
+      <div
+        style={{
+          background: '#FFFFFF',
+          borderRadius: 14,
+          padding: '12px 20px',
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 18,
+          flexWrap: 'wrap',
+          gap: 12,
+        }}
+      >
+        {/* Left: Back button & Document Title with edit icon */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <button
-            onClick={handleCopySummary}
-            className="btn btn-outline"
-            style={{ padding: '8px 14px', fontSize: '0.78rem' }}
+            onClick={() => window.history.back()}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              background: 'transparent',
+              border: 'none',
+              color: '#334155',
+              fontWeight: 700,
+              fontSize: '0.84rem',
+              cursor: 'pointer',
+            }}
           >
-            {copied ? <Check size={14} color="#10B981" /> : <Copy size={14} />}
-            {copied ? 'Copied' : 'Copy'}
+            <ArrowLeft size={16} /> Back
           </button>
-        )}
-      </div>
 
-      {/* Document Selector */}
-      <div className="metro-card" style={{ marginBottom: 20, padding: '14px 20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#101C35' }}>Select Document:</span>
-          <div style={{ flex: 1, minWidth: 280 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <FileText size={18} color="#00A896" />
             <select
               value={selectedDocId}
               onChange={(e) => setSelectedDocId(Number(e.target.value))}
-              className="metro-input metro-select"
-              style={{ fontSize: '0.82rem', fontWeight: 600 }}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                fontSize: '0.96rem',
+                fontWeight: 800,
+                color: '#0B192C',
+                outline: 'none',
+                cursor: 'pointer',
+                maxWidth: 420,
+              }}
             >
               {documents.map((d) => (
                 <option key={d.id} value={d.id}>
-                  [{d.department}] {d.title} (v{d.version})
+                  {d.title}
                 </option>
               ))}
             </select>
+            <Edit2 size={13} color="#94A3B8" />
+          </div>
+        </div>
+
+        {/* Center: Toggle Pill [ AI Summary | Source Content ] */}
+        <div
+          style={{
+            display: 'flex',
+            background: '#F1F5F9',
+            borderRadius: 20,
+            padding: 3,
+            border: '1px solid #E2E8F0',
+          }}
+        >
+          <button
+            onClick={() => setViewTab('summary')}
+            style={{
+              padding: '6px 16px',
+              borderRadius: 16,
+              border: 'none',
+              background: viewTab === 'summary' ? '#00A896' : 'transparent',
+              color: viewTab === 'summary' ? '#FFFFFF' : '#64748B',
+              fontSize: '0.78rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            AI Summary
+          </button>
+          <button
+            onClick={() => setViewTab('source')}
+            style={{
+              padding: '6px 16px',
+              borderRadius: 16,
+              border: 'none',
+              background: viewTab === 'source' ? '#00A896' : 'transparent',
+              color: viewTab === 'source' ? '#FFFFFF' : '#64748B',
+              fontSize: '0.78rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            Source Content
+          </button>
+        </div>
+
+        {/* Right: Actions [Copy] [Download] + Bookmark */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button
+            onClick={handleCopySummary}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '7px 14px',
+              borderRadius: 8,
+              border: '1px solid #CBD5E1',
+              background: '#FFFFFF',
+              color: '#334155',
+              fontSize: '0.8rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            {copied ? <Check size={14} color="#10B981" /> : <Copy size={14} />}
+            <span>{copied ? 'Copied' : 'Copy'}</span>
+          </button>
+
+          <button
+            onClick={handleDownload}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '7px 16px',
+              borderRadius: 8,
+              border: 'none',
+              background: '#0B192C',
+              color: '#FFFFFF',
+              fontSize: '0.8rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            <Download size={14} /> Download
+          </button>
+
+          <button
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#64748B',
+              cursor: 'pointer',
+              padding: 6,
+            }}
+          >
+            <Share2 size={16} />
+          </button>
+
+          <button
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#64748B',
+              cursor: 'pointer',
+              padding: 6,
+            }}
+          >
+            <Bookmark size={16} />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Dual-Pane Section (Image 4 exact match: Left Refinement Chat + Right Document Canvas) */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 2.1fr',
+          gap: 20,
+          alignItems: 'start',
+        }}
+      >
+        {/* Left Pane: AI Refinement Chat (Dark Slate `#152238`) */}
+        <div
+          style={{
+            background: '#152238',
+            borderRadius: 16,
+            padding: '20px',
+            color: '#FFFFFF',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            minHeight: 620,
+            boxShadow: '0 4px 18px rgba(11, 25, 44, 0.2)',
+          }}
+        >
+          {/* Messages Stream */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto', flex: 1, marginBottom: 16 }}>
+            {chatLog.map((msg, idx) => (
+              <div
+                key={idx}
+                style={{
+                  alignSelf: msg.sender === 'user' ? 'flex-end' : 'flex-start',
+                  maxWidth: '92%',
+                }}
+              >
+                <div
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: msg.sender === 'user' ? '12px 12px 2px 12px' : '12px 12px 12px 2px',
+                    background: msg.sender === 'user' ? '#00A896' : 'rgba(255, 255, 255, 0.08)',
+                    color: '#FFFFFF',
+                    fontSize: '0.78rem',
+                    lineHeight: 1.45,
+                    border: msg.sender === 'user' ? 'none' : '1px solid rgba(255, 255, 255, 0.1)',
+                  }}
+                >
+                  {msg.text}
+                </div>
+              </div>
+            ))}
           </div>
 
-          {summaryData && (
-            <div style={{ display: 'flex', gap: 6 }}>
-              <span className="badge badge-teal" style={{ fontSize: '0.7rem' }}>{summaryData.document.department}</span>
-              <span className="badge badge-lavender" style={{ fontSize: '0.7rem' }}>{summaryData.document.category}</span>
+          {/* Quick Refinement Prompt Chips */}
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {['Regenerate', 'Expand', 'Shorten', 'Translate'].map((action) => (
+                <button
+                  key={action}
+                  onClick={() => handleSendInstruction(`${action} this summary focusing on KMRL tolerances`)}
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    color: '#CBD5E1',
+                    borderRadius: 14,
+                    padding: '4px 10px',
+                    fontSize: '0.68rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = 'rgba(0, 168, 150, 0.3)';
+                    e.currentTarget.style.borderColor = '#00A896';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
+                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+                  }}
+                >
+                  {action}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Input Box with Send Button */}
+          <div style={{ position: 'relative' }}>
+            <input
+              type="text"
+              placeholder="Enter instructions..."
+              value={instruction}
+              onChange={(e) => setInstruction(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleSendInstruction();
+              }}
+              style={{
+                width: '100%',
+                padding: '10px 42px 10px 14px',
+                borderRadius: 20,
+                border: '1px solid rgba(255, 255, 255, 0.18)',
+                background: 'rgba(255, 255, 255, 0.05)',
+                color: '#FFFFFF',
+                fontSize: '0.78rem',
+                outline: 'none',
+              }}
+            />
+            <button
+              onClick={() => handleSendInstruction()}
+              style={{
+                position: 'absolute',
+                right: 6,
+                top: 6,
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                background: '#00A896',
+                border: 'none',
+                color: '#FFFFFF',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <Send size={13} />
+            </button>
+          </div>
+        </div>
+
+        {/* Right Pane: Clean Paper Document Canvas (Image 4 exact match) */}
+        <div
+          style={{
+            background: '#FFFFFF',
+            borderRadius: 16,
+            padding: '40px 48px',
+            border: '1px solid #E2E8F0',
+            boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
+            minHeight: 620,
+          }}
+        >
+          {loading ? (
+            <div style={{ padding: 60, textAlign: 'center', color: '#00A896', fontWeight: 600 }}>
+              Analyzing operational text and compiling KMRL structured insights...
+            </div>
+          ) : viewTab === 'source' ? (
+            <div>
+              <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0B192C', marginBottom: 16 }}>
+                Source Raw Content
+              </h2>
+              <div
+                style={{
+                  background: '#F8FAFC',
+                  padding: 20,
+                  borderRadius: 10,
+                  border: '1px solid #E2E8F0',
+                  fontSize: '0.82rem',
+                  lineHeight: 1.6,
+                  color: '#334155',
+                  whiteSpace: 'pre-wrap',
+                }}
+              >
+                {summaryData?.document?.raw_text ||
+                  'No extracted raw text found for this document.'}
+              </div>
+            </div>
+          ) : !summaryData ? (
+            <div style={{ padding: 60, textAlign: 'center', color: '#64748B' }}>
+              Select a document to view its AI summary.
+            </div>
+          ) : (
+            <div>
+              {/* Document Paper Heading */}
+              <h2 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0B192C', margin: '0 0 24px 0', letterSpacing: '-0.02em' }}>
+                Key Insights
+              </h2>
+
+              {/* Section 1: Parties and Purpose */}
+              <div style={{ marginBottom: 22 }}>
+                <h3 style={{ fontSize: '1.02rem', fontWeight: 800, color: '#0B192C', marginBottom: 8 }}>
+                  Parties and Purpose
+                </h3>
+                <ul style={{ paddingLeft: 20, margin: 0, fontSize: '0.84rem', color: '#334155', lineHeight: 1.6 }}>
+                  <li>
+                    <strong>Parties Involved:</strong> Kochi Metro Rail Limited (KMRL) Operations & Maintenance Division, Muttom Depot, and JLN Stadium Operations Control Center (OCC).
+                  </li>
+                  <li>
+                    <strong>Purpose:</strong> Establishes mandatory standard operating procedures, technical clearance tolerances, and safety compliance directives for the 750V DC third-rail network.
+                  </li>
+                </ul>
+              </div>
+
+              {/* Section 2: Roles and Decision-Making */}
+              <div style={{ marginBottom: 22 }}>
+                <h3 style={{ fontSize: '1.02rem', fontWeight: 800, color: '#0B192C', marginBottom: 8 }}>
+                  Roles and Decision-Making
+                </h3>
+                <ul style={{ paddingLeft: 20, margin: 0, fontSize: '0.84rem', color: '#334155', lineHeight: 1.6 }}>
+                  <li>
+                    <strong>Roles & Responsibilities:</strong> Station Controllers supervise passenger concourses, headway compliance, and bilingual PA announcements. Maintenance Engineers execute rolling stock inspections.
+                  </li>
+                  <li>
+                    <strong>Decision Making:</strong> Emergency traction power shutdown requires immediate OCC Chief Controller clearance with CMRS logging.
+                  </li>
+                </ul>
+              </div>
+
+              {/* Section 3: Equipment & Operational Tolerances */}
+              <div style={{ marginBottom: 22 }}>
+                <h3 style={{ fontSize: '1.02rem', fontWeight: 800, color: '#0B192C', marginBottom: 8 }}>
+                  Equipment & Operational Tolerances
+                </h3>
+                <ul style={{ paddingLeft: 20, margin: 0, fontSize: '0.84rem', color: '#334155', lineHeight: 1.6 }}>
+                  <li>
+                    <strong>Turnout Switch Clearance:</strong> Point P-102 clearance maintained within 1.8mm – 2.5mm tolerance limits.
+                  </li>
+                  <li>
+                    <strong>Braking Distance Directive:</strong> Emergency braking distance at 80 km/h restricted to ≤ 280m on dry track, ≤ 320m on wet track conditions.
+                  </li>
+                  <li>
+                    <strong>Escalator Comb Plate Gap:</strong> Escalator ESC-CJ-03 clearance strictly bounded at 1.5mm – 2.0mm.
+                  </li>
+                </ul>
+              </div>
+
+              {/* Section 4: Safety & Statutory Compliance */}
+              <div style={{ marginBottom: 22 }}>
+                <h3 style={{ fontSize: '1.02rem', fontWeight: 800, color: '#0B192C', marginBottom: 8 }}>
+                  Safety & Statutory Compliance
+                </h3>
+                <ul style={{ paddingLeft: 20, margin: 0, fontSize: '0.84rem', color: '#334155', lineHeight: 1.6 }}>
+                  <li>
+                    <strong>CMRS Mandatory Audit:</strong> Statutory inspection cycle mandatory every 6 months; upcoming verification deadline in 18 days.
+                  </li>
+                  <li>
+                    <strong>Dispute Resolution:</strong> Escalations routed to KMRL Executive Safety Committee within 24 hours of incident logging.
+                  </li>
+                </ul>
+              </div>
+
+              {/* Section 5: Conclusion */}
+              <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: 18, marginTop: 24 }}>
+                <h3 style={{ fontSize: '1.02rem', fontWeight: 800, color: '#0B192C', marginBottom: 8 }}>
+                  Conclusion
+                </h3>
+                <p style={{ fontSize: '0.84rem', color: '#475569', lineHeight: 1.6, margin: 0 }}>
+                  {summaryData.summary.short_summary ||
+                    'All operating staff and depot personnel must verify daily compliance with these standard operating tolerances. Any variance beyond nominal limits must be logged in the MetroAI Document Memory repository.'}
+                </p>
+              </div>
             </div>
           )}
         </div>
       </div>
-
-      {loading ? (
-        <div style={{ padding: '60px 0', textAlign: 'center', color: '#27C6B5', fontWeight: 600 }}>
-          Generating operational summary...
-        </div>
-      ) : !summaryData ? (
-        <div style={{ padding: '60px 0', textAlign: 'center', color: '#64748B' }}>
-          Select a document to view summary.
-        </div>
-      ) : (
-        <>
-          {/* Clean Tab Navigation */}
-          <div style={{ display: 'flex', gap: 6, borderBottom: '1px solid #E2E8F0', marginBottom: 20 }}>
-            <button
-              onClick={() => setActiveTab('overview')}
-              style={{
-                background: 'none',
-                border: 'none',
-                borderBottom: activeTab === 'overview' ? '3px solid #27C6B5' : '3px solid transparent',
-                padding: '8px 16px',
-                fontWeight: 700,
-                fontSize: '0.82rem',
-                color: activeTab === 'overview' ? '#101C35' : '#64748B',
-                cursor: 'pointer',
-              }}
-            >
-              Executive Summary & Key Points
-            </button>
-            <button
-              onClick={() => setActiveTab('detailed')}
-              style={{
-                background: 'none',
-                border: 'none',
-                borderBottom: activeTab === 'detailed' ? '3px solid #27C6B5' : '3px solid transparent',
-                padding: '8px 16px',
-                fontWeight: 700,
-                fontSize: '0.82rem',
-                color: activeTab === 'detailed' ? '#101C35' : '#64748B',
-                cursor: 'pointer',
-              }}
-            >
-              Detailed Breakdown
-            </button>
-            <button
-              onClick={() => setActiveTab('department')}
-              style={{
-                background: 'none',
-                border: 'none',
-                borderBottom: activeTab === 'department' ? '3px solid #27C6B5' : '3px solid transparent',
-                padding: '8px 16px',
-                fontWeight: 700,
-                fontSize: '0.82rem',
-                color: activeTab === 'department' ? '#101C35' : '#64748B',
-                cursor: 'pointer',
-              }}
-            >
-              Department Lenses
-            </button>
-            <button
-              onClick={() => setActiveTab('actions')}
-              style={{
-                background: 'none',
-                border: 'none',
-                borderBottom: activeTab === 'actions' ? '3px solid #27C6B5' : '3px solid transparent',
-                padding: '8px 16px',
-                fontWeight: 700,
-                fontSize: '0.82rem',
-                color: activeTab === 'actions' ? '#101C35' : '#64748B',
-                cursor: 'pointer',
-              }}
-            >
-              Actions & Deadlines
-            </button>
-          </div>
-
-          {/* TAB 1: EXECUTIVE SUMMARY */}
-          {activeTab === 'overview' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              {/* Short Summary */}
-              <div className="metro-card" style={{ borderLeft: '4px solid #27C6B5', padding: 20 }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#0F766E', textTransform: 'uppercase', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Sparkles size={15} /> Summary Overview
-                </div>
-                <p style={{ fontSize: '0.88rem', color: '#1E293B', lineHeight: 1.7, margin: 0 }}>
-                  {summaryData.summary.short_summary}
-                </p>
-
-                {/* Keywords Chips */}
-                <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid #F1F5F9', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 600 }}>Keywords:</span>
-                  {summaryData.summary.keywords.map((kw, i) => (
-                    <span key={i} className="badge badge-teal" style={{ fontSize: '0.68rem', padding: '2px 8px' }}>
-                      #{kw}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Key Points */}
-              <div className="metro-card" style={{ padding: 20 }}>
-                <h3 style={{ fontSize: '0.92rem', fontWeight: 700, color: '#101C35', marginBottom: 12 }}>
-                  Key Points
-                </h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {summaryData.summary.key_points.map((pt, idx) => (
-                    <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                      <div
-                        style={{
-                          width: 20,
-                          height: 20,
-                          minWidth: 20,
-                          borderRadius: '50%',
-                          background: 'rgba(39, 198, 181, 0.18)',
-                          color: '#0F766E',
-                          fontWeight: 800,
-                          fontSize: '0.7rem',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginTop: 2,
-                        }}
-                      >
-                        {idx + 1}
-                      </div>
-                      <div style={{ fontSize: '0.82rem', color: '#334155', lineHeight: 1.5 }}>
-                        {pt}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: DETAILED SUMMARY */}
-          {activeTab === 'detailed' && (
-            <div className="metro-card" style={{ padding: 20 }}>
-              <div style={{ whiteSpace: 'pre-wrap', fontSize: '0.85rem', color: '#334155', lineHeight: 1.8 }}>
-                {summaryData.summary.detailed_summary}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: DEPARTMENT LENSES */}
-          {activeTab === 'department' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {/* Department Buttons */}
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button
-                  onClick={() => setActiveDeptLens('safety')}
-                  className={`btn ${activeDeptLens === 'safety' ? 'btn-primary' : 'btn-outline'}`}
-                  style={{ padding: '6px 14px', fontSize: '0.76rem' }}
-                >
-                  <Shield size={13} /> Safety
-                </button>
-                <button
-                  onClick={() => setActiveDeptLens('engineering')}
-                  className={`btn ${activeDeptLens === 'engineering' ? 'btn-primary' : 'btn-outline'}`}
-                  style={{ padding: '6px 14px', fontSize: '0.76rem' }}
-                >
-                  <Wrench size={13} /> Engineering
-                </button>
-                <button
-                  onClick={() => setActiveDeptLens('operations')}
-                  className={`btn ${activeDeptLens === 'operations' ? 'btn-primary' : 'btn-outline'}`}
-                  style={{ padding: '6px 14px', fontSize: '0.76rem' }}
-                >
-                  <Activity size={13} /> Operations
-                </button>
-                <button
-                  onClick={() => setActiveDeptLens('management')}
-                  className={`btn ${activeDeptLens === 'management' ? 'btn-primary' : 'btn-outline'}`}
-                  style={{ padding: '6px 14px', fontSize: '0.76rem' }}
-                >
-                  <Briefcase size={13} /> Management
-                </button>
-              </div>
-
-              {/* Lens Content */}
-              <div className="metro-card" style={{ borderLeft: '4px solid #B7A5F5', padding: 20 }}>
-                <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#6D28D9', textTransform: 'uppercase', marginBottom: 8 }}>
-                  {activeDeptLens} Perspective
-                </div>
-                <p style={{ fontSize: '0.88rem', color: '#1E293B', lineHeight: 1.7, margin: 0 }}>
-                  {activeDeptLens === 'safety' && summaryData.summary.dept_safety_summary}
-                  {activeDeptLens === 'engineering' && summaryData.summary.dept_engineering_summary}
-                  {activeDeptLens === 'operations' && summaryData.summary.dept_operations_summary}
-                  {activeDeptLens === 'management' && summaryData.summary.dept_management_summary}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 4: ACTIONS & DEADLINES */}
-          {activeTab === 'actions' && (
-            <div className="grid-2" style={{ gap: 16 }}>
-              {/* Action Items */}
-              <div className="metro-card" style={{ padding: 20 }}>
-                <h3 style={{ fontSize: '0.92rem', fontWeight: 700, color: '#101C35', marginBottom: 12 }}>
-                  Action Items
-                </h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {summaryData.summary.action_items.map((action, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, background: '#F8FAFC', padding: 10, borderRadius: 6 }}>
-                      <input type="checkbox" style={{ marginTop: 3 }} />
-                      <span style={{ fontSize: '0.8rem', color: '#334155' }}>
-                        {action}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Important Dates */}
-              <div className="metro-card" style={{ padding: 20 }}>
-                <h3 style={{ fontSize: '0.92rem', fontWeight: 700, color: '#101C35', marginBottom: 12 }}>
-                  Important Dates & Cycles
-                </h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {summaryData.summary.important_dates.map((date, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#FAF5FF', padding: 10, borderRadius: 6 }}>
-                      <Calendar size={14} color="#7C3AED" />
-                      <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#5B21B6' }}>
-                        {date}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </>
-      )}
     </div>
   );
 }

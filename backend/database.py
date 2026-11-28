@@ -1,9 +1,27 @@
 import sqlite3
 import os
 import json
+import shutil
+import tempfile
 from datetime import datetime
 
-DB_FILE = os.path.join(os.path.dirname(__file__), "metro_ai.db")
+# Vercel Serverless environment support:
+# Vercel functions have a read-only root filesystem except temp directory (/tmp).
+# When running on Vercel, copy the seeded metro_ai.db to temp dir so read/write works seamlessly.
+IS_VERCEL = os.environ.get("VERCEL") == "1"
+
+if IS_VERCEL:
+    TMP_DIR = tempfile.gettempdir()
+    TMP_DB = os.path.join(TMP_DIR, "metro_ai.db")
+    ORIGINAL_DB = os.path.join(os.path.dirname(__file__), "metro_ai.db")
+    if not os.path.exists(TMP_DB) and os.path.exists(ORIGINAL_DB):
+        try:
+            shutil.copy2(ORIGINAL_DB, TMP_DB)
+        except Exception as e:
+            print("Vercel DB copy notice:", e)
+    DB_FILE = TMP_DB if os.path.exists(TMP_DB) else ORIGINAL_DB
+else:
+    DB_FILE = os.path.join(os.path.dirname(__file__), "metro_ai.db")
 
 def get_db_connection():
     conn = sqlite3.connect(DB_FILE, check_same_thread=False)

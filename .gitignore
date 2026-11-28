@@ -1,0 +1,26 @@
+node_modules
+dist
+__pycache__
+*.pyc
+.env
+.DS_Store
+.vscode
+*.log
+
+# Local databases and uploaded files
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+server/uploads/
+
+# ZIP archives
+*.zip
+
+# Python environments
+venv/
+.venv/
+
+# Secrets
+.env.*
+!.env.example
